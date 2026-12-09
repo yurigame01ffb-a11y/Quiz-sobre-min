@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#24145b">
+<title>Quiz Sobre Mim</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
+body{
+  min-height:100vh;display:grid;place-items:center;padding:24px;
+  background:linear-gradient(145deg,#38206e 0%,#5541a0 48%,#83a9f2 100%);
+  color:#f8f5ff;
+}
+main{
+  width:min(100%,640px);background:#170e3d;border-radius:34px;
+  padding:42px 34px;text-align:center;box-shadow:0 24px 55px #10082c66;
+}
+.eyebrow{color:#ffd447;letter-spacing:3px;font-size:14px;font-weight:700;margin:0 0 24px}
+h1{font-size:clamp(30px,7vw,44px);font-weight:500;margin:0 0 22px}
+p{color:#c9c0e7;font-size:18px;line-height:1.65}
+button{
+  border:0;cursor:pointer;font:inherit;color:#f8f5ff;
+  transition:transform .15s,background .15s;
+}
+button:active{transform:scale(.98)}
+.primary{
+  width:100%;margin-top:26px;padding:23px 18px;border-radius:24px;
+  background:#ffd33d;color:#28184f;font-size:23px;font-weight:700;
+}
+.primary:hover{background:#ffe071}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px}
+.answer{
+  min-height:100px;border:2px solid #392d70;border-radius:24px;
+  background:#25194f;font-size:26px;
+}
+.answer:hover{background:#35266c;border-color:#7964c4}
+.result-small{color:#ffd447;font-size:clamp(25px,6vw,38px);margin:0 0 14px}
+.result-big{color:#ff4f79;font-size:clamp(42px,10vw,66px);font-weight:800;letter-spacing:1px;margin:0 0 24px}
+@media(max-width:420px){main{padding:34px 22px;border-radius:28px}.answers{gap:12px}.answer{min-height:82px}}
+</style>
+</head>
+<body>
+<main id="card" aria-live="polite">
+  <p class="eyebrow">QUIZ RÁPIDO</p>
+  <h1>Quanto você me conhece?</h1>
+  <p>Só uma pergunta. Responde aí pra ver se você acerta.</p>
+  <button class="primary" id="start">Começar</button>
+</main>
+<script>
+const card = document.getElementById('card');
+const ages = ['13','14','15','16','17','18'];
+
+document.getElementById('start').addEventListener('click', () => {
+  card.innerHTML = `
+    <p class="eyebrow">PERGUNTA 1 DE 1</p>
+    <h1 style="font-size:clamp(28px,6vw,36px)">Qual a minha idade?</h1>
+    <div class="answers">
+      ${ages.map(age => `<button class="answer" type="button">${age}</button>`).join('')}
+    </div>`;
+  card.querySelectorAll('.answer').forEach(button => {
+    button.addEventListener('click', showResult, {once:true});
+  });
+});
+
+function showResult(){
+  card.innerHTML = `
+    <p class="result-small">Haha</p>
+    <h1 class="result-big">VOCÊ CAIU</h1>
+    <p>Achou que ia acertar? 😂<br>Essa pegadinha não acaba até você fechar esta aba.</p>`;
+  startFunnyLoop();
+}
+
+// Efeito cômico eletrônico original, sem voz ou conteúdo sexual.
+// O áudio só começa após o toque do usuário, conforme as regras dos navegadores.
+let audioContext;
+let master;
+let oscillators = [];
+let loopTimer;
+function startFunnyLoop(){
+  if (audioContext) return;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  audioContext = new AudioCtx();
+  master = audioContext.createGain();
+  master.gain.value = 0.0001;
+  master.connect(audioContext.destination);
+  audioContext.resume().then(() => {
+    master.gain.setTargetAtTime(0.10, audioContext.currentTime, 0.08);
+    playBuzzer();
+    loopTimer = setInterval(playBuzzer, 1450);
+  }).catch(()=>{});
+}
+function playBuzzer(){
+  if (!audioContext || audioContext.state !== 'running') return;
+  const now = audioContext.currentTime;
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(520, now);
+  osc.frequency.exponentialRampToValueAtTime(190, now + 0.42);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.32, now + 0.035);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+  osc.connect(gain); gain.connect(master);
+  osc.start(now); osc.stop(now + 0.5);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!audioContext) return;
+  if (document.hidden) audioContext.suspend();
+  else audioContext.resume();
+});
+</script>
+</body>
+</html>
